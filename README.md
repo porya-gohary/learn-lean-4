@@ -1,4 +1,4 @@
-# Learn Lean 4 from Scratch — a step-by-step course
+# Learn Lean 4 from Scratch  [a step-by-step course]
 
 This repository is a complete, self-paced course that takes you from **zero** to
 **writing programs and proving them correct** in Lean 4.
