@@ -50,10 +50,6 @@ sheet, search, and the slide deck.
 - **The slides** are a single self-contained page,
   [`docs/deck/index.html`](docs/deck/index.html). Download it and open it in any
   browser (arrow keys / swipe to navigate, `F` for full screen, `N` for notes).
-- **Publishing (repository owner, once):** *Settings → Pages → Build and deployment →
-  Source: **GitHub Actions***. The [Website workflow](.github/workflows/docs.yml)
-  then builds and publishes the site on every push to `main`. The address is shown
-  under *Settings → Pages* and in the workflow run.
 - **Previewing locally:**
 
   ```bash
