@@ -1,0 +1,3 @@
+# Tools to build the course website (see README → "The website").
+mkdocs-material>=9.5,<10
+pygments>=2.18

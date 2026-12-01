@@ -1,0 +1,88 @@
+site_name: Learn Lean 4 from Scratch
+site_description: A step-by-step course that takes you from zero to writing programs and proving them correct in Lean 4.
+# Both are set automatically by the GitHub Actions workflow (.github/workflows/docs.yml).
+site_url: !ENV SITE_URL
+repo_url: !ENV REPO_URL
+edit_uri: ""
+
+docs_dir: docs
+site_dir: site
+
+theme:
+  name: material
+  language: en
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - navigation.indexes
+    - content.code.copy
+    - search.highlight
+    - search.suggest
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+  font:
+    text: Inter
+    code: JetBrains Mono
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: false
+  - pymdownx.inlinehilite
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Setup: 00-setup.md
+      - Cheat sheet: cheatsheet.md
+      - Slides: slides.md
+  - "Part 1: Programming":
+      - "1 · First steps": lessons/L01_FirstSteps.md
+      - "2 · Data types": lessons/L02_TypesAndStructures.md
+      - "3 · Recursion & lists": lessons/L03_RecursionAndLists.md
+      - "4 · Type classes": lessons/L04_TypeClasses.md
+      - "5 · Programs & IO": lessons/L05_ProgramsAndIO.md
+  - "Part 2: Proving":
+      - "6 · Propositions as types": lessons/L06_PropositionsAndProofs.md
+      - "7 · Tactics": lessons/L07_Tactics.md
+      - "8 · Induction": lessons/L08_Induction.md
+  - "Part 3: Advanced":
+      - "9 · Dependent types": lessons/L09_DependentTypes.md
+      - "10 · Mathlib": lessons/L10_Mathlib.md
+      - "11 · Capstone": lessons/L11_Capstone.md
+  - Solutions:
+      - "1 · First steps": solutions/S01_FirstSteps.md
+      - "2 · Data types": solutions/S02_TypesAndStructures.md
+      - "3 · Recursion & lists": solutions/S03_RecursionAndLists.md
+      - "4 · Type classes": solutions/S04_TypeClasses.md
+      - "5 · Programs & IO": solutions/S05_ProgramsAndIO.md
+      - "6 · Propositions as types": solutions/S06_PropositionsAndProofs.md
+      - "7 · Tactics": solutions/S07_Tactics.md
+      - "8 · Induction": solutions/S08_Induction.md
+      - "9 · Dependent types": solutions/S09_DependentTypes.md
+      - "10 · Mathlib": solutions/S10_Mathlib_Solutions.md
+      - "11 · Capstone": solutions/S11_Capstone.md

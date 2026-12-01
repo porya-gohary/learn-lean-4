@@ -1,0 +1,16 @@
+name = "LeanCourse"
+version = "0.1.0"
+defaultTargets = ["LeanCourse", "Solutions", "guess"]
+
+# The lessons: LeanCourse.lean imports every LeanCourse/L*.lean file.
+[[lean_lib]]
+name = "LeanCourse"
+
+# The solutions: Solutions.lean imports every Solutions/*.lean file.
+[[lean_lib]]
+name = "Solutions"
+
+# The small program from Module 5 (run it with `lake exe guess`).
+[[lean_exe]]
+name = "guess"
+root = "Main"

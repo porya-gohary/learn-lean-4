@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learn Lean 4 from Scratch</title>
+<meta name="description" content="Slides for a step-by-step course that teaches Lean 4 from scratch: programming, proving, and a verified compiler.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root {
+  --ink: #141B2D;
+  --paper: #F6F4EF;
+  --cool: #E8EDF5;
+  --blue: #2453C9;
+  --amber: #F0A63A;
+  --muted: #465266;
+  --muted-dark: #BAC4D6;
+  --code-bg: #1C2539;
+  --code-fg: #E6EAF2;
+  --line: #D6D1C4;
+  --card: #FFFDF8;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  padding: 128px;
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: 44px;
+  box-sizing: border-box;
+}
+section.cool { background: var(--cool); }
+section.dark { background: var(--ink); color: var(--paper); }
+section.accent { background: var(--blue); color: var(--paper); }
+
+h1, h2, h3 { font-family: 'Space Grotesk', Arial, sans-serif; margin: 0; }
+h1 { font-size: 120px; font-weight: 700; line-height: 1.02; letter-spacing: -2px; }
+h2 { font-size: 64px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; }
+h3 { font-size: 34px; font-weight: 600; line-height: 1.2; }
+p { font-size: 30px; line-height: 1.45; margin: 0; }
+
+.head { display: flex; flex-direction: column; gap: 14px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; color: var(--blue); }
+.dark .eyebrow, .accent .eyebrow { color: var(--amber); }
+.lead { font-size: 32px; line-height: 1.45; color: var(--muted); }
+.dark .lead, .accent .lead { color: var(--muted-dark); }
+.accent .lead { color: #E4EAF8; }
+
+.row { display: flex; gap: 56px; align-items: flex-start; }
+.grow { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+
+/* code blocks: one <p class="ln"> per line */
+.code {
+  background: var(--code-bg);
+  border-radius: 20px;
+  padding: 32px 40px;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+.code .ln {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 26px;
+  line-height: 1.5;
+  color: var(--code-fg);
+  white-space: nowrap;
+}
+.code .cmd { font-size: 28px; }
+.k { color: #82B8FF; }
+.t { color: #F5C46E; }
+.c { color: #93A0B6; }
+.s { color: #A6DCA0; }
+.tc { color: #EBA3E6; }
+
+/* side notes next to code */
+.note { border-left: 6px solid var(--blue); padding-left: 24px; display: flex; flex-direction: column; gap: 8px; }
+.note h3 { font-size: 32px; }
+.note .txt { font-size: 26px; line-height: 1.4; color: var(--muted); }
+.cool .note { border-left-color: var(--blue); }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 32px; }
+.cards.four { grid-template-columns: 1fr 1fr 1fr 1fr; gap: 28px; }
+.cards.two { grid-template-columns: 1fr 1fr; }
+.card {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 36px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.card .txt { font-size: 26px; line-height: 1.4; color: var(--muted); }
+.card .big { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 72px; font-weight: 700; line-height: 1; color: var(--blue); }
+.card .item { font-size: 26px; line-height: 1.35; color: var(--ink); }
+.card .mono { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 24px; color: var(--blue); }
+.card.hl { background: var(--ink); border-color: var(--ink); }
+.card.hl h3 { color: var(--paper); }
+.card.hl .item { color: var(--muted-dark); }
+.card.hl .big { color: var(--amber); }
+
+/* tables */
+table { font-size: 28px; width: 100%; color: var(--ink); }
+table.mono-first { font-size: 26px; }
+.accent table { color: var(--paper); }
+.dark table { color: var(--paper); }
+
+/* pills */
+.pill { font-size: 24px; font-weight: 600; background: var(--ink); color: var(--paper); padding: 8px 20px; border-radius: 999px; }
+.pills { display: flex; gap: 16px; flex-wrap: wrap; }
+
+/* statements */
+.statement { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 88px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; }
+
+/* infoview mock */
+.infoview {
+  background: #FFFFFF;
+  border: 2px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.infoview .ln { font-family: 'JetBrains Mono', 'Courier New', monospace; font-size: 26px; line-height: 1.5; color: var(--ink); white-space: nowrap; }
+.infoview .lbl { font-size: 24px; font-weight: 600; color: var(--blue); letter-spacing: 2px; }
+.infoview .goal { color: var(--blue); font-weight: 600; }
+
+/* motion: staged arrival */
+.rise { animation: rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+
+html, body { margin: 0; height: 100%; background: #0B0F19; overflow: hidden; }
+#stage { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#deck { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; }
+#deck > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; display: none; overflow: hidden; }
+#deck > section.active { display: flex; }
+#deck > section:not(.active) .rise { animation: none; }
+section aside { display: none; }
+body.notes #deck > section.active aside {
+  display: block; position: absolute; left: 64px; right: 64px; bottom: 24px;
+  background: rgba(20, 27, 45, .92); color: #F6F4EF; font: 26px/1.4 Inter, Arial, sans-serif;
+  padding: 20px 28px; border-radius: 14px;
+}
+#ui { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center;
+      font: 14px/1 Inter, Arial, sans-serif; color: #BAC4D6; user-select: none;
+      background: rgba(11,15,25,.78); padding: 6px 8px; border-radius: 12px; }
+#ui button { background: rgba(255,255,255,.08); color: #E6EAF2; border: 1px solid rgba(255,255,255,.18);
+             border-radius: 8px; padding: 6px 10px; font: inherit; cursor: pointer; }
+#ui button:hover { background: rgba(255,255,255,.18); }
+#help { position: fixed; left: 16px; bottom: 12px; font: 13px/1 Inter, Arial, sans-serif; color: #BAC4D6;
+        background: rgba(11,15,25,.78); padding: 8px 12px; border-radius: 12px; }
+@media (max-width: 700px) { #help { display: none; } }
+@media (prefers-reduced-motion: reduce) { #deck .rise { animation: none; } }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  html, body { overflow: visible; height: auto; background: none; }
+  #stage { position: static; display: block; }
+  #deck { transform: none !important; width: 1920px; height: auto; }
+  #deck > section { position: relative; display: flex !important; break-after: page; }
+  #deck .rise { animation: none !important; }
+  #ui, #help { display: none; }
+}
+
+</style>
+</head>
+<body>
+<div id="stage"><div id="deck">
+<section id="cover" class="dark active" role="group" aria-roledescription="slide" aria-label="1 of 24" style="justify-content:center">
+<div class="row" style="align-items:center">
+<div class="grow" style="gap:36px">
+<p class="eyebrow rise" style="--i:0">A STEP-BY-STEP COURSE · 12 MODULES</p>
+<h1 class="rise" style="--i:1">Learn Lean 4 from scratch</h1>
+<p class="lead rise" style="--i:2">From your first <b>#eval</b> to a compiler you have <i>proven</i> correct.</p>
+</div>
+<div class="code rise" style="--i:3;width:780px">
+<p class="ln"><span class="k">def</span> double (n : <span class="t">Nat</span>) : <span class="t">Nat</span> := 2 * n</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">theorem</span> double_add (a b : <span class="t">Nat</span>) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;double (a + b) =</p>
+<p class="ln">&#160;&#160;&#160;&#160;double a + double b := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">unfold</span> double</p>
+<p class="ln">&#160;&#160;<span class="tc">omega</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="c">-- a program and its proof,</span></p>
+<p class="ln"><span class="c">-- in one language</span></p>
+</div>
+</div>
+<aside>Welcome. This deck is the map of the course; the real work happens in the .lean files of the course repository. On the right: a tiny function and a proof about it. By the end of Module 7 you will be able to write both lines yourself.</aside>
+</section>
+<section id="what" class="" role="group" aria-roledescription="slide" aria-label="2 of 24">
+<div class="head">
+<p class="eyebrow">THE BIG PICTURE</p>
+<h2>What is Lean?</h2>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:0">
+<p class="big">01</p>
+<h3>A programming language</h3>
+<p class="txt">Functional, strongly typed and compiled. You write ordinary functions, data types and real executables.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="big">02</p>
+<h3>A theorem prover</h3>
+<p class="txt">You state facts about your code or about mathematics. A small, trusted kernel checks every step of every proof.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="big">03</p>
+<h3>A huge library</h3>
+<p class="txt">Mathlib: a community library of formalized mathematics, plus powerful automation (tactics) you can reuse.</p>
+</div>
+</div>
+<p class="lead">The key idea: the <b>same language</b> holds the program, its specification and the proof that they match.</p>
+<aside>Lean 4 is developed by the Lean FRO and a large open-source community. Most languages give you only the first card. Proof assistants like Coq/Rocq or Isabelle give you the second. Lean is unusual in being a practical programming language and a proof assistant at once.</aside>
+</section>
+<section id="why" class="cool" role="group" aria-roledescription="slide" aria-label="3 of 24">
+<div class="head">
+<p class="eyebrow">WHY BOTHER</p>
+<h2>Tests check some inputs. A proof checks all of them.</h2>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:0">
+<h3>Bugs caught before running</h3>
+<p class="txt">Missing cases, out-of-bounds indexes and non-terminating loops become compile errors, not crashes.</p>
+</div>
+<div class="card rise" style="--i:1">
+<h3>Specifications you can run</h3>
+<p class="txt">“max is at least both inputs” becomes a theorem the computer checks, and keeps checking as the code changes.</p>
+</div>
+<div class="card rise" style="--i:2">
+<h3>A new way to think</h3>
+<p class="txt">Writing proofs sharpens how you reason about any code: invariants, edge cases and what a function really promises.</p>
+</div>
+</div>
+<p class="lead">Lean is used to verify software and to formalize research mathematics. This course gets you to your first real verified program.</p>
+<aside>Motivation slide. The punchline of the course is Module 11: a compiler with a proof that it is correct for every possible input expression, something no amount of testing can give you.</aside>
+</section>
+<section id="roadmap" class="" role="group" aria-roledescription="slide" aria-label="4 of 24">
+<div class="head">
+<p class="eyebrow">ROADMAP</p>
+<h2>Four phases, twelve modules</h2>
+</div>
+<div class="cards four">
+<div class="card rise" style="--i:0">
+<p class="mono">MODULE 0</p>
+<h3>Set up</h3>
+<p class="item">Install Lean, VS Code and the Infoview</p>
+<p class="item">Type Unicode: →, ∀, ∧</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="mono">MODULES 1–5</p>
+<h3>Program</h3>
+<p class="item">1 · First steps</p>
+<p class="item">2 · Data types</p>
+<p class="item">3 · Recursion &amp; lists</p>
+<p class="item">4 · Type classes</p>
+<p class="item">5 · IO &amp; real programs</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="mono">MODULES 6–8</p>
+<h3>Prove</h3>
+<p class="item">6 · Propositions as types</p>
+<p class="item">7 · Tactics</p>
+<p class="item">8 · Induction</p>
+</div>
+<div class="card hl rise" style="--i:3">
+<p class="mono" style="color:#F0A63A">MODULES 9–11</p>
+<h3>Master</h3>
+<p class="item">9 · Dependent types</p>
+<p class="item">10 · Mathlib</p>
+<p class="item">11 · Capstone: a verified compiler</p>
+</div>
+</div>
+<p class="lead">About 35–40 hours in total. Every module is one <b>.lean</b> file with exercises and a matching solution file.</p>
+<aside>Programming first, proving second. Proofs in Lean are programs, so the programming phase is not a detour; it is the foundation. Files: LeanCourse/L01 to L11, Solutions/S01 to S11, Mathlib_Track for Module 10.</aside>
+</section>
+<section id="method" class="cool" role="group" aria-roledescription="slide" aria-label="5 of 24">
+<div class="head">
+<p class="eyebrow">HOW EVERY LESSON WORKS</p>
+<h2>Read, run, solve, check</h2>
+</div>
+<div class="cards four">
+<div class="card rise" style="--i:0">
+<p class="big">1</p>
+<h3>Read</h3>
+<p class="txt">Open the lesson file and read the comments top to bottom.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="big">2</p>
+<h3>Run</h3>
+<p class="txt">Put your cursor on each <b>#eval</b> and <b>#check</b>. Change values, break things, read the errors.</p>
+</div>
+<div class="card rise" style="--i:2">
+<p class="big">3</p>
+<h3>Solve</h3>
+<p class="txt">Replace every <b>sorry</b> in the exercises. Done when no warnings and no red errors remain.</p>
+</div>
+<div class="card rise" style="--i:3">
+<p class="big">4</p>
+<h3>Check</h3>
+<p class="txt">Compare with the matching file in <b>Solutions/</b>, only after a real attempt.</p>
+</div>
+</div>
+<p class="lead">Lean tells you immediately whether your answer is right. The exercises grade themselves.</p>
+<aside>sorry is Lean’s placeholder for “I will fill this in later”. It produces a yellow warning. When a file has no sorry warnings and no errors, every exercise in it is solved, and Lean has checked it.</aside>
+</section>
+<section id="setup" class="" role="group" aria-roledescription="slide" aria-label="6 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 0 · SETUP</p>
+<h2>Install in four steps</h2>
+</div>
+<div class="row">
+<div class="grow">
+<div class="note rise" style="--i:0"><h3>1 · VS Code extension</h3><p class="txt">Install “Lean 4” (by leanprover) from the Extensions view, Ctrl+Shift+X.</p></div>
+<div class="note rise" style="--i:1"><h3>2 · Install elan</h3><p class="txt">Use the extension’s setup guide, or the install script in docs/00-setup.md. Then restart VS Code.</p></div>
+<div class="note rise" style="--i:2"><h3>3 · Open the course folder</h3><p class="txt">The first open downloads the Lean toolchain. Wait for it to finish.</p></div>
+<div class="note rise" style="--i:3"><h3>4 · Open L01_FirstSteps.lean</h3><p class="txt">Results appear in the Infoview panel on the right.</p></div>
+</div>
+<div class="code rise" style="--i:4;width:720px">
+<p class="ln cmd"><span class="c"># check the install</span></p>
+<p class="ln cmd">elan --version</p>
+<p class="ln cmd">lean --version</p>
+<p class="ln cmd">&#160;</p>
+<p class="ln cmd"><span class="c"># in the course folder</span></p>
+<p class="ln cmd">code .</p>
+<p class="ln cmd">&#160;</p>
+<p class="ln cmd"><span class="c"># build all lessons</span></p>
+<p class="ln cmd">lake build</p>
+<p class="ln cmd">&#160;</p>
+<p class="ln cmd"><span class="c"># no install?</span></p>
+<p class="ln cmd"><span class="s">live.lean-lang.org</span></p>
+</div>
+</div>
+<aside>elan is Lean’s version manager, like rustup for Rust. lake is Lean’s build tool, like cargo. The lean-toolchain file in the course folder tells elan which Lean version to use. If anything goes wrong, the browser editor at live.lean-lang.org works for every lesson.</aside>
+</section>
+<section id="infoview" class="cool" role="group" aria-roledescription="slide" aria-label="7 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 0 · YOUR TOOLS</p>
+<h2>The Infoview and Unicode input</h2>
+</div>
+<div class="row">
+<div class="grow">
+<p class="lead">The <b>Infoview</b> is your window into Lean. Move the cursor and it shows the result of <b>#eval</b>, the type from <b>#check</b>, errors, and, in proofs, what is left to prove.</p>
+<p class="lead">Toggle it with <b>Ctrl+Shift+Enter</b>. Hover any symbol in a file to see how to type it.</p>
+</div>
+<div style="width:760px">
+<table class="mono-first">
+<tr><th style="width:38%">You type</th><th style="width:22%">You get</th><th>Meaning</th></tr>
+<tr><td>\to</td><td>→</td><td>function, implies</td></tr>
+<tr><td>\and  \or</td><td>∧  ∨</td><td>and, or</td></tr>
+<tr><td>\not</td><td>¬</td><td>not</td></tr>
+<tr><td>\forall  \exists</td><td>∀  ∃</td><td>for all, exists</td></tr>
+<tr><td>\iff</td><td>↔</td><td>if and only if</td></tr>
+<tr><td>\le  \ne</td><td>≤  ≠</td><td>comparisons</td></tr>
+<tr><td>\&lt;  \&gt;</td><td>⟨  ⟩</td><td>build a structure</td></tr>
+<tr><td>\a  \b</td><td>α  β</td><td>type variables</td></tr>
+</table>
+</div>
+</div>
+<aside>Type a backslash, the short name, then space. This works in VS Code with the Lean extension and in the web editor. The full table is in docs/00-setup.md.</aside>
+</section>
+<section id="m1" class="" role="group" aria-roledescription="slide" aria-label="8 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 1 · FIRST STEPS</p>
+<h2>Evaluate, check, define</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">#eval</span> 2 ^ 100            <span class="c">-- big numbers are fine</span></p>
+<p class="ln"><span class="k">#eval</span> 10 - 20            <span class="c">-- 0 ! Nat stops at zero</span></p>
+<p class="ln"><span class="k">#check</span> [1, 2, 3]         <span class="c">-- List Nat</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> double (n : <span class="t">Nat</span>) : <span class="t">Nat</span> := n * 2</p>
+<p class="ln"><span class="k">#eval</span> double 21          <span class="c">-- 42: no parentheses</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> add (x y : <span class="t">Nat</span>) : <span class="t">Nat</span> := x + y</p>
+<p class="ln"><span class="k">def</span> addFive := add 5     <span class="c">-- partial application</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">#eval</span> (<span class="k">fun</span> x =&gt; x * x) 7  <span class="c">-- 49</span></p>
+<p class="ln"><span class="k">#eval</span> (· * 3) 5           <span class="c">-- 15</span></p>
+<p class="ln"><span class="k">#eval</span> 3 |&gt; double |&gt; double  <span class="c">-- 12</span></p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>#eval runs</h3><p class="txt">Evaluates an expression and prints the result in the Infoview.</p></div>
+<div class="note rise" style="--i:2"><h3>#check types</h3><p class="txt">Everything has a type, even types. Ask Lean whenever unsure.</p></div>
+<div class="note rise" style="--i:3"><h3>Functions are values</h3><p class="txt">Curried by default: <b>Nat → Nat → Nat</b> takes one argument at a time.</p></div>
+</div>
+</div>
+<aside>File: LeanCourse/L01_FirstSteps.lean. Seven exercises: triple, average, max3, leap years, composing functions, Celsius to Fahrenheit, string interpolation. Watch out for Nat subtraction: it never goes below zero. Use Int when you need negative numbers.</aside>
+</section>
+<section id="m2" class="cool" role="group" aria-roledescription="slide" aria-label="9 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 2 · DATA TYPES</p>
+<h2>Structures, inductive types, matching</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">structure</span> Point <span class="k">where</span></p>
+<p class="ln">&#160;&#160;x : <span class="t">Float</span></p>
+<p class="ln">&#160;&#160;y : <span class="t">Float</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">inductive</span> Shape <span class="k">where</span></p>
+<p class="ln">&#160;&#160;| circle (r : <span class="t">Float</span>)</p>
+<p class="ln">&#160;&#160;| rectangle (w h : <span class="t">Float</span>)</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> Shape.area : Shape → <span class="t">Float</span></p>
+<p class="ln">&#160;&#160;| .circle r =&gt; 3.14159 * r * r</p>
+<p class="ln">&#160;&#160;| .rectangle w h =&gt; w * h</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> safeDiv (a b : <span class="t">Nat</span>) : <span class="t">Option Nat</span> :=</p>
+<p class="ln">&#160;&#160;<span class="k">if</span> b == 0 <span class="k">then</span> none <span class="k">else</span> some (a / b)</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>structure</h3><p class="txt">A record with named fields: “this AND that”.</p></div>
+<div class="note rise" style="--i:2"><h3>inductive</h3><p class="txt">Alternatives, each with its own data: “this OR that”.</p></div>
+<div class="note rise" style="--i:3"><h3>Exhaustive matching</h3><p class="txt">Forget a case and Lean refuses to compile.</p></div>
+<div class="note rise" style="--i:4"><h3>Option, not null</h3><p class="txt"><b>some x</b> or <b>none</b>, and you must handle both.</p></div>
+</div>
+</div>
+<aside>File: L02_TypesAndStructures.lean. The lesson ends by showing that Nat itself is just an inductive type with two constructors, zero and succ. That fact powers proofs by induction in Module 8.</aside>
+</section>
+<section id="m3" class="" role="group" aria-roledescription="slide" aria-label="10 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 3 · RECURSION &amp; LISTS</p>
+<h2>No loops needed: recursion</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">def</span> factorial : <span class="t">Nat</span> → <span class="t">Nat</span></p>
+<p class="ln">&#160;&#160;| 0 =&gt; 1</p>
+<p class="ln">&#160;&#160;| n + 1 =&gt; (n + 1) * factorial n</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> length {α : <span class="t">Type</span>} : <span class="t">List</span> α → <span class="t">Nat</span></p>
+<p class="ln">&#160;&#160;| [] =&gt; 0</p>
+<p class="ln">&#160;&#160;| _ :: xs =&gt; 1 + length xs</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">#eval</span> [1, 2, 3, 4].map (· * 10)</p>
+<p class="ln"><span class="k">#eval</span> [1, 2, 3, 4, 5, 6].filter (· % 2 == 0)</p>
+<p class="ln"><span class="k">#eval</span> [1, 2, 3, 4].foldl (· + ·) 0</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Follow the shape</h3><p class="txt">A Nat is 0 or n + 1. A list is [] or x :: xs. Write one case for each.</p></div>
+<div class="note rise" style="--i:2"><h3>Polymorphism</h3><p class="txt"><b>{α : Type}</b> makes one function work for lists of anything.</p></div>
+<div class="note rise" style="--i:3"><h3>Termination</h3><p class="txt">Lean only accepts functions that finish. Otherwise its logic would break.</p></div>
+</div>
+</div>
+<aside>File: L03_RecursionAndLists.lean. Also covers an expression tree with an evaluator, which comes back in the capstone, and termination_by / decreasing_by for recursion that is not obviously structural.</aside>
+</section>
+<section id="m4" class="cool" role="group" aria-roledescription="slide" aria-label="11 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 4 · TYPE CLASSES</p>
+<h2>One operator, many types</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">structure</span> Vec2 <span class="k">where</span></p>
+<p class="ln">&#160;&#160;x : <span class="t">Int</span></p>
+<p class="ln">&#160;&#160;y : <span class="t">Int</span></p>
+<p class="ln"><span class="k">deriving</span> Repr, BEq</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">instance</span> : <span class="t">Add</span> Vec2 <span class="k">where</span></p>
+<p class="ln">&#160;&#160;add a b := ⟨a.x + b.x, a.y + b.y⟩</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> sumList {α : <span class="t">Type</span>} [<span class="t">Add</span> α] [<span class="t">OfNat</span> α 0]</p>
+<p class="ln">&#160;&#160;&#160;&#160;: <span class="t">List</span> α → α</p>
+<p class="ln">&#160;&#160;| [] =&gt; 0</p>
+<p class="ln">&#160;&#160;| x :: xs =&gt; x + sumList xs</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Like an interface</h3><p class="txt">A class is a trait (Rust), interface (Java) or concept (C++).</p></div>
+<div class="note rise" style="--i:2"><h3>instance</h3><p class="txt">Teach Lean how <b>+</b>, <b>toString</b> or <b>==</b> work on your type.</p></div>
+<div class="note rise" style="--i:3"><h3>Constraints</h3><p class="txt"><b>[Add α]</b> means “any α that can be added”.</p></div>
+</div>
+</div>
+<aside>File: L04_TypeClasses.lean. Also: deriving for Repr, BEq, Ord and Inhabited, writing your own class HasArea, the functor operator for mapping inside a List or Option, and organizing code with namespace and open.</aside>
+</section>
+<section id="m5" class="" role="group" aria-roledescription="slide" aria-label="12 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 5 · REAL PROGRAMS</p>
+<h2>IO, do-notation and executables</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">def</span> sumTo (n : <span class="t">Nat</span>) : <span class="t">Nat</span> := Id.run <span class="k">do</span></p>
+<p class="ln">&#160;&#160;<span class="k">let mut</span> total := 0</p>
+<p class="ln">&#160;&#160;<span class="k">for</span> i <span class="k">in</span> List.range (n + 1) <span class="k">do</span></p>
+<p class="ln">&#160;&#160;&#160;&#160;total := total + i</p>
+<p class="ln">&#160;&#160;<span class="k">return</span> total</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">def</span> main : <span class="t">IO Unit</span> := <span class="k">do</span></p>
+<p class="ln">&#160;&#160;IO.println <span class="s">"I'm thinking of a number between 1 and 100."</span></p>
+<p class="ln">&#160;&#160;<span class="k">let</span> secret ← IO.rand 1 100</p>
+<p class="ln">&#160;&#160;gameLoop secret</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="c">-- in a terminal:</span></p>
+<p class="ln"><span class="c">--   lake build   then   lake exe guess</span></p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Pure vs IO</h3><p class="txt">Effects like printing or randomness live in <b>IO</b>. Everything else stays pure.</p></div>
+<div class="note rise" style="--i:2"><h3>Imperative style</h3><p class="txt"><b>let mut</b>, <b>for</b>, <b>while</b> and <b>return</b> work inside <b>do</b>.</p></div>
+<div class="note rise" style="--i:3"><h3>Errors as values</h3><p class="txt"><b>Except</b> plus <b>←</b> stops at the first failure.</p></div>
+</div>
+</div>
+<aside>File: L05_ProgramsAndIO.lean plus Main.lean, a number guessing game built with lake. The let mut and for loop are still pure underneath: Lean translates them into recursion. Arrays are introduced here as the efficient alternative to lists.</aside>
+</section>
+<section id="curry" class="accent" role="group" aria-roledescription="slide" aria-label="13 of 24">
+<div class="head">
+<p class="eyebrow">PART 2 · THE BIG IDEA</p>
+<p class="statement">Propositions are types. Proofs are programs.</p>
+</div>
+<div class="row">
+<div class="grow">
+<p class="lead">To prove a statement, write a value of that type. Lean checks the proof by type-checking it. Everything from Part 1 carries over.</p>
+</div>
+<div style="width:900px">
+<table>
+<tr><th style="width:34%">Logic</th><th>In Lean it is…</th></tr>
+<tr><td>P → Q</td><td>a function from proofs of P to proofs of Q</td></tr>
+<tr><td>P ∧ Q</td><td>a pair ⟨hp, hq⟩</td></tr>
+<tr><td>P ∨ Q</td><td>a tagged union: left or right</td></tr>
+<tr><td>¬P</td><td>a function P → False</td></tr>
+<tr><td>∀ x, P x</td><td>a function taking any x</td></tr>
+<tr><td>∃ x, P x</td><td>a pair: a witness and a proof</td></tr>
+</table>
+</div>
+</div>
+<aside>This is the Curry–Howard correspondence. Once it clicks, theorem proving stops being mysterious: implication is just a function type, and proving an implication is just writing a function.</aside>
+</section>
+<section id="m6" class="" role="group" aria-roledescription="slide" aria-label="14 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 6 · FIRST PROOFS</p>
+<h2>Writing proofs as programs</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">theorem</span> two_plus_two : 2 + 2 = 4 := rfl</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">theorem</span> imp_trans (P Q R : <span class="t">Prop</span>)</p>
+<p class="ln">&#160;&#160;&#160;&#160;(hpq : P → Q) (hqr : Q → R) : P → R :=</p>
+<p class="ln">&#160;&#160;<span class="k">fun</span> hp =&gt; hqr (hpq hp)  <span class="c">-- composition!</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">theorem</span> and_swap (P Q : <span class="t">Prop</span>)</p>
+<p class="ln">&#160;&#160;&#160;&#160;(h : P ∧ Q) : Q ∧ P :=</p>
+<p class="ln">&#160;&#160;⟨h.2, h.1⟩</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">theorem</span> exists_square :</p>
+<p class="ln">&#160;&#160;&#160;&#160;∃ n : <span class="t">Nat</span>, n * n = 49 := ⟨7, rfl⟩</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>rfl</h3><p class="txt">Proves a = a. Lean computes both sides first.</p></div>
+<div class="note rise" style="--i:2"><h3>decide</h3><p class="txt">Checks small, concrete statements by brute force.</p></div>
+<div class="note rise" style="--i:3"><h3>False claims fail</h3><p class="txt">Try proving 2 + 2 = 5 with rfl: Lean rejects it.</p></div>
+</div>
+</div>
+<aside>File: L06_PropositionsAndProofs.lean. Nine term-mode exercises: and, or, contrapositive, existentials, currying for proofs. Writing these by hand once makes the tactics in Module 7 much easier to understand.</aside>
+</section>
+<section id="m7" class="cool" role="group" aria-roledescription="slide" aria-label="15 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 7 · TACTICS</p>
+<h2>Prove step by step, watching the goal</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:900px">
+<p class="ln"><span class="k">theorem</span> and_swap (P Q : <span class="t">Prop</span>) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;P ∧ Q → Q ∧ P := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">intro</span> h</p>
+<p class="ln">&#160;&#160;<span class="tc">obtain</span> ⟨hp, hq⟩ := h</p>
+<p class="ln">&#160;&#160;<span class="tc">constructor</span>   <span class="c">-- ◀ cursor here</span></p>
+<p class="ln">&#160;&#160;· <span class="tc">exact</span> hq</p>
+<p class="ln">&#160;&#160;· <span class="tc">exact</span> hp</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">example</span> (n : <span class="t">Nat</span>) : 2 * n + 3 &gt; n := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">omega</span></p>
+</div>
+<div class="grow">
+<div class="infoview rise" style="--i:1">
+<p class="lbl">INFOVIEW · 2 GOALS</p>
+<p class="ln">P Q : Prop</p>
+<p class="ln">hp : P</p>
+<p class="ln">hq : Q</p>
+<p class="ln goal">⊢ Q</p>
+<p class="ln">&#160;</p>
+<p class="ln goal">⊢ P</p>
+</div>
+<p class="lead">Above the <b>⊢</b>: what you have. After it: what you still need. “No goals” means done.</p>
+</div>
+</div>
+<aside>File: L07_Tactics.lean. Put the cursor at the end of every tactic line and watch the Infoview change. That habit is the single most important skill in Lean. The lesson also covers rw, simp, unfold, omega, decide, have, calc, split and exact?.</aside>
+</section>
+<section id="tactics" class="" role="group" aria-roledescription="slide" aria-label="16 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 7 · CHEAT SHEET</p>
+<h2>Which tactic when?</h2>
+</div>
+<table>
+<tr><th style="width:44%">When you see…</th><th style="width:28%">Try</th><th>What it does</th></tr>
+<tr><td>goal P → Q, or ∀ x, …</td><td>intro h</td><td>assume P, name it h</td></tr>
+<tr><td>goal P ∧ Q, or P ↔ Q</td><td>constructor</td><td>split into two goals</td></tr>
+<tr><td>goal P ∨ Q</td><td>left / right</td><td>pick a side</td></tr>
+<tr><td>goal ∃ x, P x</td><td>exists 5</td><td>give the witness</td></tr>
+<tr><td>hypothesis with ∧ or ∃</td><td>obtain ⟨a, b⟩ := h</td><td>unpack it</td></tr>
+<tr><td>hypothesis h : a = b</td><td>rw [h]</td><td>replace a by b</td></tr>
+<tr><td>arithmetic on Nat or Int</td><td>omega</td><td>solves linear facts</td></tr>
+<tr><td>definitions to unfold</td><td>simp [f], unfold f</td><td>compute, simplify</td></tr>
+<tr><td>no idea which lemma</td><td>exact?</td><td>search the library</td></tr>
+</table>
+<aside>The full table, including cases, split, have, calc and the Mathlib-only tactics, is in docs/cheatsheet.md. Keep it open in a side tab while working through Modules 7 to 11.</aside>
+</section>
+<section id="m8" class="cool" role="group" aria-roledescription="slide" aria-label="17 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 8 · INDUCTION</p>
+<h2>A proof by induction is a recursive function</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">inductive</span> MyNat <span class="k">where</span></p>
+<p class="ln">&#160;&#160;| zero : MyNat</p>
+<p class="ln">&#160;&#160;| succ : MyNat → MyNat</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="c">-- add recurses on its second argument, so</span></p>
+<p class="ln"><span class="c">-- zero + n = n needs induction on n:</span></p>
+<p class="ln"><span class="k">theorem</span> zero_add (n : MyNat) : zero + n = n := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">induction</span> n <span class="k">with</span></p>
+<p class="ln">&#160;&#160;| zero =&gt; <span class="tc">rfl</span></p>
+<p class="ln">&#160;&#160;| succ k ih =&gt;        <span class="c">-- ih : zero + k = k</span></p>
+<p class="ln">&#160;&#160;&#160;&#160;<span class="tc">rw</span> [add_succ, ih]</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Base case</h3><p class="txt">Prove it for zero, or for the empty list.</p></div>
+<div class="note rise" style="--i:2"><h3>Step case</h3><p class="txt">Assume it for k (the <b>ih</b>), prove it for k + 1.</p></div>
+<div class="note rise" style="--i:3"><h3>Same shape as the data</h3><p class="txt">The ih is the recursive call. Lists work the same way: rev (rev xs) = xs.</p></div>
+</div>
+</div>
+<aside>File: L08_Induction.lean. Builds addition from scratch, like the Natural Number Game, then proves facts about list functions and a tail-recursive sum. Key trick: induction … generalizing acc when the hypothesis is too weak.</aside>
+</section>
+<section id="m9" class="" role="group" aria-roledescription="slide" aria-label="18 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 9 · DEPENDENT TYPES</p>
+<h2>Types that know the length</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">inductive</span> Vect (α : <span class="t">Type</span>) : <span class="t">Nat</span> → <span class="t">Type</span> <span class="k">where</span></p>
+<p class="ln">&#160;&#160;| nil : Vect α 0</p>
+<p class="ln">&#160;&#160;| cons {n : <span class="t">Nat</span>} : α → Vect α n → Vect α (n + 1)</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="c">-- only NON-empty vectors are accepted:</span></p>
+<p class="ln"><span class="k">def</span> Vect.head {α n} : Vect α (n + 1) → α</p>
+<p class="ln">&#160;&#160;| cons x _ =&gt; x</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="c">-- a result bundled with a proof:</span></p>
+<p class="ln"><span class="k">def</span> maxWithProof (a b : <span class="t">Nat</span>) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;{ m : <span class="t">Nat</span> // m ≥ a ∧ m ≥ b } :=</p>
+<p class="ln">&#160;&#160;<span class="k">if</span> h : a ≤ b <span class="k">then</span> ⟨b, <span class="k">by</span> <span class="tc">omega</span>⟩ <span class="k">else</span> ⟨a, <span class="k">by</span> <span class="tc">omega</span>⟩</p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Bugs become type errors</h3><p class="txt">The head of an empty vector does not compile at all.</p></div>
+<div class="note rise" style="--i:2"><h3>Fin and safe indexing</h3><p class="txt">An index carries a proof that it is in bounds.</p></div>
+<div class="note rise" style="--i:3"><h3>Intrinsic vs extrinsic</h3><p class="txt">Put the guarantee in the type, or prove it in a separate theorem.</p></div>
+</div>
+</div>
+<aside>File: L09_DependentTypes.lean. Covers length-indexed vectors, Fin, safe array indexing, subtypes, and verifying functions both ways. Exercise 9.6 proves the vector’s list really has length n.</aside>
+</section>
+<section id="m10" class="cool" role="group" aria-roledescription="slide" aria-label="19 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 10 · MATHLIB</p>
+<h2>Standing on the shoulders of giants</h2>
+</div>
+<div class="row">
+<div class="code rise" style="--i:0;width:1040px">
+<p class="ln"><span class="k">import</span> Mathlib</p>
+<p class="ln"><span class="k">open</span> Finset</p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">example</span> (a b : ℝ) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;(a + b)^2 = a^2 + 2*a*b + b^2 := <span class="k">by</span> <span class="tc">ring</span></p>
+<p class="ln"><span class="k">example</span> (x y : ℝ) (h : x &lt; y) (h0 : 0 &lt; x) : 0 &lt; y := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">linarith</span></p>
+<p class="ln"><span class="k">example</span> : Nat.Prime 97 := <span class="k">by</span> <span class="tc">norm_num</span></p>
+<p class="ln">&#160;</p>
+<p class="ln"><span class="k">theorem</span> gauss_sum (n : ℕ) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;2 * (∑ i ∈ range (n + 1), i) = n * (n + 1) := <span class="k">by</span></p>
+<p class="ln">&#160;&#160;<span class="tc">induction</span> n <span class="k">with</span></p>
+<p class="ln">&#160;&#160;| zero =&gt; <span class="tc">simp</span></p>
+<p class="ln">&#160;&#160;| succ k ih =&gt; <span class="tc">rw</span> [sum_range_succ, mul_add, ih]; <span class="tc">ring</span></p>
+</div>
+<div class="grow">
+<div class="note rise" style="--i:1"><h3>Power tactics</h3><p class="txt"><b>ring</b>, <b>linarith</b>, <b>norm_num</b>, <b>positivity</b> do the algebra for you.</p></div>
+<div class="note rise" style="--i:2"><h3>Two ways to run it</h3><p class="txt">Paste into live.lean-lang.org, or create a Mathlib project and run <b>lake exe cache get</b>.</p></div>
+<div class="note rise" style="--i:3"><h3>Find lemmas</h3><p class="txt"><b>exact?</b>, Loogle and the Mathlib docs.</p></div>
+</div>
+</div>
+<aside>File: Mathlib_Track/L10_Mathlib.lean. It sits outside the main project because Mathlib is several gigabytes. The sum formula that omega could not do in Module 8 is now a three-line proof thanks to ring.</aside>
+</section>
+<section id="m11" class="" role="group" aria-roledescription="slide" aria-label="20 of 24">
+<div class="head">
+<p class="eyebrow">MODULE 11 · CAPSTONE</p>
+<h2>A compiler, proven correct</h2>
+</div>
+<div class="row" style="align-items:center">
+<div style="position:relative;width:820px;height:440px">
+<div class="card" style="position:absolute;left:0;top:0;width:300px;box-sizing:border-box;padding:24px"><h3>Expr</h3><p class="txt">(2 + 3) * 4</p></div>
+<div class="card hl" style="position:absolute;left:520px;top:0;width:300px;box-sizing:border-box;padding:24px"><h3>Nat</h3><p class="item">20</p></div>
+<div class="card" style="position:absolute;left:0;top:290px;width:300px;box-sizing:border-box;padding:24px"><h3>List Instr</h3><p class="txt">push 2, push 3, add…</p></div>
+<div class="card" style="position:absolute;left:520px;top:290px;width:300px;box-sizing:border-box;padding:24px"><h3>Stack</h3><p class="txt">[20]</p></div>
+<svg aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="300.0" y1="70.0" x2="490.0" y2="70.0" stroke="#2453C9" stroke-width="4.0"/><polygon points="520.0,70.0 490.0,85.0 490.0,55.0" fill="#2453C9"/></svg>
+<svg aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="150.0" y1="150.0" x2="150.0" y2="260.0" stroke="#2453C9" stroke-width="4.0"/><polygon points="150.0,290.0 135.0,260.0 165.0,260.0" fill="#2453C9"/></svg>
+<svg aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="300.0" y1="360.0" x2="490.0" y2="360.0" stroke="#2453C9" stroke-width="4.0"/><polygon points="520.0,360.0 490.0,375.0 490.0,345.0" fill="#2453C9"/></svg>
+<svg aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="670.0" y1="290.0" x2="670.0" y2="180.0" stroke="#F0A63A" stroke-width="4.0" stroke-dasharray="12 10"/><polygon points="670.0,150.0 685.0,180.0 655.0,180.0" fill="#F0A63A"/></svg>
+<p style="position:absolute;left:330px;top:20px;width:170px;font-size:24px;color:#465266">eval</p>
+<p style="position:absolute;left:170px;top:196px;width:150px;font-size:24px;color:#465266">compile</p>
+<p style="position:absolute;left:330px;top:310px;width:170px;font-size:24px;color:#465266">exec</p>
+<p style="position:absolute;left:690px;top:196px;width:130px;font-size:24px;color:#465266">same!</p>
+</div>
+<div class="grow">
+<div class="code rise" style="--i:0">
+<p class="ln"><span class="k">theorem</span> compile_correct (e : Expr) :</p>
+<p class="ln">&#160;&#160;&#160;&#160;exec (compile e) [] = [e.eval]</p>
+</div>
+<p class="lead">For <b>every</b> expression, running the compiled code gives exactly what the interpreter gives. Tests could only check a few.</p>
+<p class="lead">The trick: prove a stronger statement about <i>any</i> following code and <i>any</i> starting stack.</p>
+</div>
+</div>
+<aside>File: L11_Capstone.lean. Everything comes together: inductive types, recursion, lists, induction with generalizing, and simp. Extra challenges: add subtraction, write an optimizer and prove it preserves meaning, and prove insertion sort produces a sorted list. Solutions for all of them are in Solutions/S11_Capstone.lean.</aside>
+</section>
+<section id="plan" class="cool" role="group" aria-roledescription="slide" aria-label="21 of 24">
+<div class="head">
+<p class="eyebrow">STUDY PLAN</p>
+<h2>Six weeks, about six hours a week</h2>
+</div>
+<table>
+<tr><th style="width:14%">Week</th><th style="width:24%">Modules</th><th>Milestone</th></tr>
+<tr><td>1</td><td>0, 1, 2</td><td>You can define data types and functions</td></tr>
+<tr><td>2</td><td>3, 4</td><td>You can write generic, recursive code</td></tr>
+<tr><td>3</td><td>5</td><td>You built and ran your own executable</td></tr>
+<tr><td>4</td><td>6, 7</td><td>You can prove logic and arithmetic facts</td></tr>
+<tr><td>5</td><td>8, 9</td><td>You can prove facts about your own functions</td></tr>
+<tr><td>6</td><td>10, 11</td><td>You proved a compiler correct</td></tr>
+</table>
+<p class="lead">Short daily sessions beat one long one: Lean rewards fresh eyes on a stuck goal.</p>
+<aside>Adjust the pace to taste. If a module feels hard, do the Natural Number Game in the browser alongside Module 8; it is the best practice for rw and induction.</aside>
+</section>
+<section id="pitfalls" class="" role="group" aria-roledescription="slide" aria-label="22 of 24">
+<div class="head">
+<p class="eyebrow">AVOID THESE</p>
+<h2>Six beginner pitfalls</h2>
+</div>
+<div class="cards">
+<div class="card rise" style="--i:0"><h3>Nat subtraction</h3><p class="txt">3 - 5 = 0 and 7 / 2 = 3. Use Int when you need negatives.</p></div>
+<div class="card rise" style="--i:1"><h3>#eval and sorry</h3><p class="txt">Lean will not run code that still contains sorry. Finish the definition first.</p></div>
+<div class="card rise" style="--i:2"><h3>Not reading the goal</h3><p class="txt">Always look at the Infoview after each tactic. The goal tells you what to do next.</p></div>
+<div class="card rise" style="--i:3"><h3>Indentation</h3><p class="txt">Bodies and tactic blocks must be indented. Misaligned lines give confusing errors.</p></div>
+<div class="card rise" style="--i:4"><h3>Weak induction</h3><p class="txt">If the hypothesis does not fit, generalize first: induction xs generalizing acc.</p></div>
+<div class="card rise" style="--i:5"><h3>Reinventing lemmas</h3><p class="txt">Before a long proof, try exact?, simp or omega. The library may already have it.</p></div>
+</div>
+<aside>Every one of these shows up in the lessons with an example. When an error message is confusing, copy the smallest failing example into the web editor and ask on the Lean Zulip, new members channel.</aside>
+</section>
+<section id="resources" class="cool" role="group" aria-roledescription="slide" aria-label="23 of 24">
+<div class="head">
+<p class="eyebrow">AFTER THE COURSE</p>
+<h2>Where to go next</h2>
+</div>
+<table>
+<tr><th style="width:44%">Resource</th><th>Use it for</th></tr>
+<tr><td>Functional Programming in Lean</td><td>Deeper on Modules 1–5</td></tr>
+<tr><td>Theorem Proving in Lean 4</td><td>Deeper on Modules 6–9</td></tr>
+<tr><td>Natural Number Game</td><td>Gamified practice of rw and induction</td></tr>
+<tr><td>Mathematics in Lean</td><td>Real mathematics with Mathlib</td></tr>
+<tr><td>Loogle and Mathlib docs</td><td>Finding lemmas and definitions</td></tr>
+<tr><td>Lean Zulip, #new members</td><td>Asking questions; a friendly community</td></tr>
+<tr><td>live.lean-lang.org</td><td>Trying code with nothing installed</td></tr>
+</table>
+<aside>All links are in the README of the course repository and on the course website. Functional Programming in Lean and Theorem Proving in Lean 4 are free online at lean-lang.org.</aside>
+</section>
+<section id="start" class="dark" role="group" aria-roledescription="slide" aria-label="24 of 24" style="justify-content:center">
+<p class="eyebrow rise" style="--i:0">YOUR FIRST TEN MINUTES</p>
+<h1 class="rise" style="--i:1">Start now.</h1>
+<div class="code rise" style="--i:2;width:1100px">
+<p class="ln cmd"><span class="c">-- open LeanCourse/L01_FirstSteps.lean, then:</span></p>
+<p class="ln cmd"><span class="k">#eval</span> 1 + 2     <span class="c">-- put your cursor here</span></p>
+<p class="ln cmd"><span class="c">-- …and watch the Infoview say 3</span></p>
+</div>
+<p class="lead rise" style="--i:3">Twelve modules from now you will have proven a compiler correct.</p>
+<aside>Close the deck, open the first lesson, and put the cursor on the first #eval. Come back to this deck at the start of each module for the big picture.</aside>
+</section>
+</div></div>
+<div id="help">← → to navigate · F full screen · N speaker notes · Ctrl+P to save as PDF</div>
+<div id="ui"><button id="prev" aria-label="Previous slide">‹</button><span id="count" aria-live="polite"></span><button id="next" aria-label="Next slide">›</button><button id="full">Full screen</button></div>
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.children);
+  var counter = document.getElementById('count');
+  var i = 0;
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = 'scale(' + s + ')';
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach(function (el, k) { el.classList.toggle('active', k === i); });
+    counter.textContent = (i + 1) + ' / ' + slides.length;
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function fromHash() {
+    var n = parseInt(location.hash.slice(1), 10);
+    show(isNaN(n) ? 0 : n - 1);
+  }
+  document.getElementById('prev').onclick = function () { show(i - 1); };
+  document.getElementById('next').onclick = function () { show(i + 1); };
+  document.getElementById('full').onclick = function () {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen();
+  };
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if ((k === ' ' || k === 'Enter') && e.target.closest && e.target.closest('button')) return;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { show(i + 1); e.preventDefault(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { show(i - 1); e.preventDefault(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') document.getElementById('full').click();
+    else if (k === 'n' || k === 'N') document.body.classList.toggle('notes');
+  });
+  var x0 = null;
+  document.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (x0 === null) return;
+    var dx = e.changedTouches[0].clientX - x0;
+    if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+    x0 = null;
+  });
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', fromHash);
+  fit();
+  fromHash();
+})();
+</script>
+</body>
+</html>
